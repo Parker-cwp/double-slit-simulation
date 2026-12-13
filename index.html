@@ -1,0 +1,2431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>杨氏双缝干涉虚拟仿真实验 | 大学物理 AI 交互式实验平台</title>
+  <style>
+    :root {
+      --bg-deep: #070b14;
+      --bg-panel: #0f172a;
+      --bg-card: #162033;
+      --bg-input: #0b1120;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.3);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.3);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      --font-mono: "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-deep); }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(7, 11, 20, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(168, 85, 247, 0.2));
+      border: 1px solid var(--accent-glow);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 18px var(--accent-glow);
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title p {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: #06121e;
+      box-shadow: 0 2px 10px var(--accent-glow);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: inherit;
+      transition: all 0.18s;
+    }
+
+    .btn:hover {
+      border-color: var(--border-strong);
+      background: #1e293b;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #06121e;
+      border-color: transparent;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.1);
+      background: var(--accent);
+    }
+
+    .btn-success {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 11px;
+    }
+
+    /* Main Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 410px;
+      gap: 16px;
+      padding: 16px 20px 28px;
+      max-width: 1680px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1140px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 12px;
+      }
+    }
+
+    .left-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    /* Metrics Strip */
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 780px) {
+      .metrics-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .metric-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .metric-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Cards & Canvas Stages */
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(22, 32, 51, 0.5);
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      background: #04070e;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+    }
+
+    #benchCanvas {
+      height: 290px;
+    }
+
+    #screenStripCanvas {
+      height: 76px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    #graphCanvas {
+      height: 225px;
+      cursor: ew-resize;
+      touch-action: none;
+    }
+
+    @media (max-width: 640px) {
+      #benchCanvas { height: 220px; }
+      #graphCanvas { height: 195px; }
+    }
+
+    .canvas-hint {
+      padding: 7px 14px;
+      background: rgba(15, 23, 42, 0.9);
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mono { font-family: var(--font-mono); }
+
+    /* Right Dock */
+    .right-dock {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 90px);
+      position: sticky;
+      top: 74px;
+      overflow: hidden;
+    }
+
+    @media (max-width: 1140px) {
+      .right-dock {
+        height: auto;
+        min-height: 580px;
+        position: static;
+      }
+    }
+
+    .dock-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+
+    .dock-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 12px 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .dock-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: rgba(56, 189, 248, 0.06);
+    }
+
+    .dock-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dock-body.active {
+      display: flex;
+    }
+
+    /* Controls Styling */
+    .control-group {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .group-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--text-primary);
+      background: var(--bg-input);
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 0 10px var(--accent-glow);
+      border: 2px solid #fff;
+    }
+
+    .preset-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+
+    .pill:hover, .pill.active {
+      border-color: var(--accent);
+      color: var(--text-primary);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 38px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .switch-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #334155;
+      border-radius: 20px;
+      transition: 0.2s;
+    }
+
+    .switch-slider:before {
+      position: absolute;
+      content: "";
+      height: 14px;
+      width: 14px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .switch input:checked + .switch-slider {
+      background-color: var(--accent);
+    }
+
+    .switch input:checked + .switch-slider:before {
+      transform: translateX(18px);
+    }
+
+    select, input[type="number"], input[type="text"], input[type="password"] {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      border-radius: 6px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Formula Box */
+    .formula-box {
+      background: rgba(11, 17, 32, 0.85);
+      border: 1px dashed rgba(56, 189, 248, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .formula-main {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      font-size: 12.5px;
+      margin: 4px 0;
+    }
+
+    /* AI Chat */
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      gap: 10px;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 4px;
+      min-height: 280px;
+    }
+
+    .msg {
+      max-width: 92%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      word-break: break-word;
+    }
+
+    .msg.ai {
+      align-self: flex-start;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      border-bottom-left-radius: 3px;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #e0f2fe;
+      border-bottom-right-radius: 3px;
+    }
+
+    .msg-meta {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .quick-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .chip {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #7dd3fc;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+
+    .chip:hover {
+      background: rgba(56, 189, 248, 0.2);
+      color: #fff;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .chat-input-row input {
+      flex: 1;
+    }
+
+    /* Assessment Panel */
+    .assess-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .score-banner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .score-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .score-box .num {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .score-box .lbl {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .quiz-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-q {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .quiz-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .quiz-opt {
+      text-align: left;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-secondary);
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .quiz-opt.correct {
+      border-color: var(--success);
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+    }
+
+    .quiz-opt.wrong {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+    }
+
+    .quiz-explain {
+      font-size: 11.5px;
+      color: #94a3b8;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 7px 9px;
+      border-radius: 6px;
+      border-left: 3px solid var(--accent);
+      display: none;
+    }
+
+    .quiz-explain.show { display: block; }
+
+    .feedback-box {
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      display: none;
+    }
+
+    .feedback-box.show { display: block; }
+    .feedback-box.ok { background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); color: #6ee7b7; }
+    .feedback-box.warn { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.35); color: #fcd34d; }
+    .feedback-box.err { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 640px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .report-pre {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      white-space: pre-wrap;
+      color: #cbd5e1;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      font-family: var(--font-mono);
+    }
+
+    .data-table th, .data-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 5px 6px;
+      text-align: left;
+    }
+
+    .data-table th { color: var(--text-secondary); }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon" id="brandIcon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent)">
+          <path d="M2 12h4M10 6v4M10 14v4M10 12c4-5 8-5 12 0M10 12c4 5 8 5 12 0"/>
+        </svg>
+      </div>
+      <div class="brand-title">
+        <h1>杨氏双缝干涉虚拟仿真实验 <span class="badge">AI 交互·可对话·可评估</span></h1>
+        <p>大学物理 · 波动光学与波粒二象性 H5 轻量化仿真系统</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <div class="mode-switch" role="group" aria-label="仿真模式">
+        <button class="mode-btn active" id="btnWaveMode" onclick="setSimMode('wave')">波动光学模式</button>
+        <button class="mode-btn" id="btnQuantumMode" onclick="setSimMode('quantum')">单光子量子模式</button>
+      </div>
+      <button class="btn" onclick="openModal('aiModal')">AI 接口配置</button>
+      <button class="btn btn-primary" onclick="openReportModal()">生成实验评估报告</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left Visualization Stage -->
+    <section class="left-stage">
+      <!-- Live Telemetry Cards -->
+      <div class="metrics-strip">
+        <div class="metric-card">
+          <span class="metric-label">入射光波长 λ₀</span>
+          <span class="metric-val" id="mLambda">632.8 nm</span>
+          <span class="metric-sub" id="mColorName">He-Ne 激光 (红光)</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">双缝间距 d / 缝屏距 D</span>
+          <span class="metric-val" id="mGeom">0.40 mm / 1.50 m</span>
+          <span class="metric-sub" id="mMedium">介质折射率 n = 1.00</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">理论条纹间距 Δx</span>
+          <span class="metric-val" id="mFringeDx" style="color: var(--accent)">2.37 mm</span>
+          <span class="metric-sub">Δx = λ₀D / (n·d)</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">中央明纹零级位置 y₀</span>
+          <span class="metric-val" id="mShift">0.00 mm</span>
+          <span class="metric-sub" id="mShiftSub">无附加光程差</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">游标测量间距 |X₂ - X₁|</span>
+          <span class="metric-val" id="mCursorSpan" style="color: #fbbf24">4.75 mm</span>
+          <span class="metric-sub" id="mCursorPos">X₁=-2.37 | X₂=+2.37</span>
+        </div>
+      </div>
+
+      <!-- Optical Bench 2D Wave Field -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span>🔬 2D 光路与相干波场传播仿真台</span>
+            <span class="badge" id="benchModeBadge">连续相干波场</span>
+          </div>
+          <div class="panel-tools">
+            <button class="btn btn-sm" id="btnPlayPause" onclick="togglePlay()">⏸ 暂停波场</button>
+            <button class="btn btn-sm" onclick="resetMeasurement()">↺ 重置游标</button>
+            <button class="btn btn-sm" onclick="resetAll()">⟲ 恢复默认参数</button>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="benchCanvas"></canvas>
+        </div>
+        <div class="canvas-hint">
+          <span id="benchHintText">物理提示：子波源 S₁ 与 S₂ 发出的相干柱面波在空间叠加，亮区对应波峰与波峰相遇（光程差 Δ = kλ），暗区对应波峰与波谷相消。</span>
+          <span class="mono" id="fpsReadout">60 FPS</span>
+        </div>
+      </div>
+
+      <!-- Screen Fringe Pattern & Intensity Graph -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span>📊 光屏干涉条纹成像 &amp; 相对光强分布 I(y)/I₀</span>
+          </div>
+          <div class="panel-tools">
+            <label style="font-size:11.5px; color: var(--text-secondary); display:flex; align-items:center; gap:5px;">
+              光屏坐标范围:
+              <select id="screenRangeSelect" onchange="updateScreenRange(this.value)">
+                <option value="15">±15 mm (高倍放大)</option>
+                <option value="25" selected>±25 mm (标准视野)</option>
+                <option value="40">±40 mm (广角视野)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="screenStripCanvas"></canvas>
+          <canvas id="graphCanvas"></canvas>
+        </div>
+        <div class="canvas-hint">
+          <span>🖱️ 交互操作：在光强曲线图上<strong>按住并拖动红色游标 X₁ 或蓝色游标 X₂</strong> 对准明纹中心，即可在右侧「实验评估」中测算条纹间距并反推波长。</span>
+          <span class="mono" id="cursorReadout">ΔX = 4.75 mm</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Control / AI / Assessment Dock -->
+    <aside class="right-dock">
+      <div class="dock-tabs">
+        <button class="dock-tab active" onclick="switchDockTab('controls', this)">🎛️ 实验调控</button>
+        <button class="dock-tab" onclick="switchDockTab('ai', this)">🤖 AI 助教</button>
+        <button class="dock-tab" onclick="switchDockTab('assess', this)">📝 实验评估</button>
+      </div>
+
+      <!-- Tab 1: Controls -->
+      <div class="dock-body active" id="tab-controls">
+        <!-- Wavelength & Spectrum -->
+        <div class="control-group">
+          <div class="group-title">
+            <span>1. 光源波长与光谱设置</span>
+            <label class="toggle-row" style="gap:6px; font-size:11px;">
+              <span>白光干涉</span>
+              <span class="switch">
+                <input type="checkbox" id="chkWhiteLight" onchange="toggleWhiteLight(this.checked)">
+                <span class="switch-slider"></span>
+              </span>
+            </label>
+          </div>
+
+          <div class="slider-row" id="lambdaSliderRow">
+            <div class="slider-label">
+              <span>单色光波长 λ₀ (nm)</span>
+              <span class="slider-val" id="valLambda">632.8 nm</span>
+            </div>
+            <input type="range" id="rngLambda" min="380" max="760" step="0.5" value="632.8" oninput="onParamChange()">
+          </div>
+
+          <div class="preset-pills">
+            <button class="pill" onclick="setLambdaPreset(405)"><span class="dot" style="background:#8b5cf6"></span>紫光 405nm</button>
+            <button class="pill" onclick="setLambdaPreset(450)"><span class="dot" style="background:#3b82f6"></span>蓝光 450nm</button>
+            <button class="pill" onclick="setLambdaPreset(532)"><span class="dot" style="background:#22c55e"></span>绿光 532nm</button>
+            <button class="pill" onclick="setLambdaPreset(589)"><span class="dot" style="background:#eab308"></span>钠黄 589nm</button>
+            <button class="pill active" onclick="setLambdaPreset(632.8)"><span class="dot" style="background:#ef4444"></span>He-Ne 632.8nm</button>
+          </div>
+        </div>
+
+        <!-- Geometry -->
+        <div class="control-group">
+          <div class="group-title"><span>2. 干涉仪几何参数</span></div>
+
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>双缝间距 d (mm)</span>
+              <span class="slider-val" id="valD">0.40 mm</span>
+            </div>
+            <input type="range" id="rngD" min="0.10" max="1.00" step="0.01" value="0.40" oninput="onParamChange()">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>双缝到光屏距离 D (m)</span>
+              <span class="slider-val" id="valDist">1.50 m</span>
+            </div>
+            <input type="range" id="rngDist" min="0.50" max="3.00" step="0.05" value="1.50" oninput="onParamChange()">
+          </div>
+
+          <div class="toggle-row">
+            <span>启用有限缝宽衍射包络 (单缝衍射调制)</span>
+            <label class="switch">
+              <input type="checkbox" id="chkDiffraction" onchange="onParamChange()">
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+
+          <div class="slider-row" id="slitWidthRow" style="display:none;">
+            <div class="slider-label">
+              <span>单缝宽度 a (mm)</span>
+              <span class="slider-val" id="valA">0.08 mm</span>
+            </div>
+            <input type="range" id="rngA" min="0.02" max="0.25" step="0.01" value="0.08" oninput="onParamChange()">
+          </div>
+        </div>
+
+        <!-- Optical Medium & Phase Plate -->
+        <div class="control-group">
+          <div class="group-title"><span>3. 介质与附加光程差拓展</span></div>
+
+          <div class="toggle-row">
+            <span>环境介质折射率 n</span>
+            <select id="selMedium" onchange="onParamChange()">
+              <option value="1.00" selected>空气 (n = 1.00)</option>
+              <option value="1.33">纯水 (n = 1.33)</option>
+              <option value="1.47">甘油溶液 (n = 1.47)</option>
+            </select>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>上缝 S₁ 覆盖透明云母片厚度 t (n_g=1.50)</span>
+              <span class="slider-val" id="valPlate">0.0 μm</span>
+            </div>
+            <input type="range" id="rngPlate" min="0" max="8" step="0.2" value="0" oninput="onParamChange()">
+          </div>
+        </div>
+
+        <!-- Quantum Single Photon Controls -->
+        <div class="control-group" id="quantumPanel" style="display:none; border-color: rgba(168,85,247,0.45);">
+          <div class="group-title">
+            <span style="color:#c084fc">⚛️ 4. 单光子量子实验控制</span>
+            <span class="mono" id="photonCounter" style="font-size:11px; color:#e9d5ff;">N = 0</span>
+          </div>
+          <p style="font-size:11.5px; color:var(--text-secondary);">
+            模拟极微弱光强下光子逐个到达光屏的量子统计行为。开启「路径探测器」将获取光子经过哪条缝的信息，导致干涉条纹消失。
+          </p>
+          <div class="toggle-row">
+            <span>路径探测器 (Which-Way Detector)</span>
+            <label class="switch">
+              <input type="checkbox" id="chkWhichWay" onchange="toggleWhichWay(this.checked)">
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>光子发射速率</span>
+              <span class="slider-val" id="valPhotonRate">60 /s</span>
+            </div>
+            <input type="range" id="rngPhotonRate" min="5" max="300" step="5" value="60" oninput="document.getElementById('valPhotonRate').textContent=this.value+' /s'">
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-sm btn-primary" style="flex:1" onclick="burstPhotons(600)">⚡ 连续发射 +600 光子</button>
+            <button class="btn btn-sm" onclick="clearPhotons()">清空光屏</button>
+          </div>
+        </div>
+
+        <!-- Formula Card -->
+        <div class="formula-box">
+          <div style="font-weight:700; color:#e2e8f0;">📐 核心物理公式实时推导</div>
+          <div class="formula-main">Δ = n·d·sinθ - (n_g - n)·t = k·λ₀</div>
+          <div class="formula-main">Δx = λ₀·D / (n·d)</div>
+          <div id="liveFormulaNote" style="font-size:11px; color:var(--text-secondary); margin-top:4px;">
+            当前理论计算：Δx = (632.8×10⁻⁹ × 1.50) / (1.00 × 0.40×10⁻³) = 2.37 mm
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: AI Tutor -->
+      <div class="dock-body" id="tab-ai">
+        <div class="chat-container">
+          <div class="quick-prompts">
+            <button class="chip" onclick="askPreset('当前参数下条纹间距是多少？是怎么算的？')">当前条纹间距计算</button>
+            <button class="chip" onclick="askPreset('为什么增大双缝间距 d，条纹反而变密？')">增大 d 为何条纹变密</button>
+            <button class="chip" onclick="askPreset('在上缝放置玻璃片后条纹为什么会向上移动？')">玻璃片移位原理</button>
+            <button class="chip" onclick="askPreset('把整个实验装置浸入水中会有什么现象？')">浸入水中现象</button>
+            <button class="chip" onclick="askPreset('单光子模式下为什么每次只落在一个点，最终却形成干涉条纹？')">波粒二象性解释</button>
+            <button class="chip" onclick="askPreset('用白光做双缝干涉为什么只有中央是白色的？')">白光干涉彩色成因</button>
+          </div>
+
+          <div class="chat-messages" id="chatMessages">
+            <div class="msg ai">
+              <div class="msg-meta">🤖 AI 物理实验助教 · 已连接实时仿真状态</div>
+              你好！我是你的大学物理波动光学 AI 助教。我可以读取你当前调节的 <strong>λ、d、D、介质折射率与游标测量值</strong>，为你推导公式、解释现象或指导测量操作。<br><br>
+              你可以直接点击上方快捷问题，或输入任何关于双缝干涉的问题（支持离线智能解析，也可在右上角「AI 接口配置」接入自定义大模型 API）。
+            </div>
+          </div>
+
+          <div class="chat-input-row">
+            <input type="text" id="chatInput" placeholder="输入物理问题，如：如何减小波长测量误差？" onkeydown="if(event.key==='Enter') sendChat()">
+            <button class="btn btn-primary" onclick="sendChat()">发送</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Assessment -->
+      <div class="dock-body" id="tab-assess">
+        <div class="score-banner">
+          <div class="score-box">
+            <div class="num" id="scoreLab">0 / 40</div>
+            <div class="lbl">虚拟测量实操得分</div>
+          </div>
+          <div class="score-box">
+            <div class="num" id="scoreQuiz">0 / 60</div>
+            <div class="lbl">原理测评得分</div>
+          </div>
+        </div>
+
+        <!-- Part A: Virtual Measurement Assessment -->
+        <div class="assess-section">
+          <div class="group-title">
+            <span>📏 任务一：利用游标测微器测定光波波长</span>
+            <span class="badge" id="labStatusBadge">待提交</span>
+          </div>
+          <p style="font-size:11.5px; color:var(--text-secondary);">
+            操作步骤：在左侧光强曲线图中拖动红/蓝游标分别对准第 m 级和第 m+k 级明纹中心，数出跨越的条纹间隔数 <strong>k</strong>，填入下方提交评估（当前游标跨度 <span class="mono" id="assessSpanVal" style="color:#fbbf24">4.75</span> mm）。
+          </p>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+            <div>
+              <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:3px;">跨越条纹间隔数 k (整数≥1)</label>
+              <input type="number" id="inpFringeK" min="1" max="30" step="1" value="2" style="width:100%;">
+            </div>
+            <div>
+              <label style="font-size:11px; color:var(--text-secondary); display:block; margin-bottom:3px;">你测得的波长 λ_测 (nm)</label>
+              <input type="number" id="inpLambdaEst" step="0.1" placeholder="可手动计算或自动读取" style="width:100%;">
+            </div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-sm" onclick="autoCalcMeasurement()">🧮 按当前游标填入 λ_测</button>
+            <button class="btn btn-sm btn-primary" style="flex:1;" onclick="submitLabMeasurement()">提交测量并评估误差</button>
+          </div>
+          <div class="feedback-box" id="labFeedback"></div>
+
+          <div id="trialTableWrap" style="display:none;">
+            <table class="data-table">
+              <thead>
+                <tr><th>#</th><th>k</th><th>|X₂-X₁|</th><th>λ_测(nm)</th><th>相对误差</th><th>得分</th></tr>
+              </thead>
+              <tbody id="trialTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Part B: Conceptual Quiz -->
+        <div class="assess-section">
+          <div class="group-title">
+            <span>🎓 任务二：核心原理随堂测评 (6题 · 每题10分)</span>
+            <button class="btn btn-sm" onclick="resetQuiz()">重做测评</button>
+          </div>
+          <div id="quizList" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- AI Config Modal -->
+  <div class="modal-backdrop" id="aiModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="font-size:15px;">⚙️ AI 物理助教接口配置（可选）</h3>
+        <button class="btn btn-sm" onclick="closeModal('aiModal')">关闭</button>
+      </div>
+      <p style="font-size:12.5px; color:var(--text-secondary);">
+        本系统已内置<strong>本地物理知识引擎</strong>，无需联网或密钥即可完成所有现象解释与实时公式推导。如需接入外部大语言模型（支持 OpenAI / DeepSeek / 通义千问 / Ollama 等兼容接口），可在下方填写配置（仅保存在当前浏览器内存中，不会上传）。
+      </p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <label style="font-size:12px;">
+          API Base URL:
+          <input type="text" id="apiEndpoint" placeholder="https://api.deepseek.com/v1/chat/completions" style="width:100%; margin-top:4px;">
+        </label>
+        <label style="font-size:12px;">
+          Model Name:
+          <input type="text" id="apiModel" placeholder="deepseek-chat / gpt-4o-mini / qwen-plus" style="width:100%; margin-top:4px;">
+        </label>
+        <label style="font-size:12px;">
+          API Key:
+          <input type="password" id="apiKey" placeholder="sk-..." style="width:100%; margin-top:4px;">
+        </label>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn" onclick="clearAIConfig()">恢复纯本地引擎</button>
+        <button class="btn btn-primary" onclick="saveAIConfig()">保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Report Modal -->
+  <div class="modal-backdrop" id="reportModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="font-size:15px;">📋 杨氏双缝干涉虚拟仿真实验评估报告</h3>
+        <button class="btn btn-sm" onclick="closeModal('reportModal')">关闭</button>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+        <input type="text" id="stuClass" placeholder="班级（如：物理2401）">
+        <input type="text" id="stuName" placeholder="姓名">
+        <input type="text" id="stuId" placeholder="学号">
+      </div>
+      <button class="btn btn-sm" onclick="refreshReportText()">🔄 刷新报告内容</button>
+      <pre class="report-pre" id="reportContent"></pre>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn" onclick="copyReport()">📋 复制文本</button>
+        <button class="btn btn-primary" onclick="downloadReport()">💾 下载报告 (.md)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. State & Physics Constants
+    // =========================================================================
+    const state = {
+      mode: 'wave',           // 'wave' | 'quantum'
+      lambdaNm: 632.8,        // nm
+      whiteLight: false,
+      slitD: 0.40,            // mm
+      screenDist: 1.50,       // m
+      useDiffraction: false,
+      slitWidthA: 0.08,       // mm
+      mediumN: 1.00,
+      plateThickUm: 0.0,      // um on S1, n_g = 1.50
+      plateN: 1.50,
+      screenRangeMm: 25,      // ±mm
+      playing: true,
+      time: 0,
+      // Cursors in mm
+      cursor1Mm: -2.37,
+      cursor2Mm: 2.38,
+      draggingCursor: null,
+      // Quantum photons
+      whichWay: false,
+      photons: [],            // normalized screen y coordinates [-screenRangeMm, screenRangeMm]
+      photonHist: new Array(240).fill(0),
+      photonAccum: 0,
+      // Assessment
+      trials: [],
+      bestLabScore: 0,
+      quizAnswers: {},        // qIndex -> chosenIndex
+      quizScore: 0,
+      // Optional external LLM
+      llm: { endpoint: '', model: '', apiKey: '' }
+    };
+
+    const WHITE_SPECTRUM = [
+      { nm: 410, w: 0.45 }, { nm: 440, w: 0.75 }, { nm: 470, w: 0.90 },
+      { nm: 500, w: 0.95 }, { nm: 530, w: 1.00 }, { nm: 560, w: 1.00 },
+      { nm: 585, w: 0.95 }, { nm: 615, w: 0.85 }, { nm: 645, w: 0.65 },
+      { nm: 680, w: 0.35 }
+    ];
+
+    const QUIZ_DATA = [
+      {
+        q: "1. 在杨氏双缝干涉实验中，若仅将双缝间距 d 增大为原来的 2 倍，其他条件不变，光屏上的条纹间距 Δx 将：",
+        opts: ["A. 增大为原来的 2 倍", "B. 减小为原来的 1/2", "C. 保持不变", "D. 增大为原来的 4 倍"],
+        ans: 1,
+        exp: "由条纹间距公式 Δx = λD/(n·d) 可知，Δx 与双缝间距 d 成反比。d 加倍时，相同屏幕张角内光程差变化更快，条纹变密，Δx 减半。"
+      },
+      {
+        q: "2. 若将整个双缝干涉装置（空气中 n=1.00）完全浸入折射率 n=1.33 的水中，干涉条纹会发生什么变化？",
+        opts: ["A. 条纹间距变宽", "B. 条纹间距变窄为原来的 1/1.33", "C. 条纹消失", "D. 中央明纹向上移动"],
+        ans: 1,
+        exp: "光波在水中波速减小，波长变为 λ' = λ₀/n。代入公式 Δx = λ'D/d = λ₀D/(nd)，故条纹间距按 1/n 比例变窄。"
+      },
+      {
+        q: "3. 用单色光做双缝干涉时，若在上缝 S₁ 前覆盖一块折射率为 n_g、厚度为 t 的透明云母片，中央零级明纹将：",
+        opts: ["A. 向上（S₁ 一侧）移动", "B. 向下（S₂ 一侧）移动", "C. 位置不动，但条纹变宽", "D. 完全消失"],
+        ans: 0,
+        exp: "上缝光程增加了 (n_g - n)t。零级明纹要求总光程差 Δ = d·sinθ - (n_g - n)t = 0，因此 sinθ > 0，中央明纹向被遮挡的上缝 S₁ 一侧移动。"
+      },
+      {
+        q: "4. 若用白光（复色光）代替单色光进行杨氏双缝干涉，光屏中央的零级条纹和两侧高阶条纹分别是：",
+        opts: ["A. 全屏都是黑白相间条纹", "B. 中央为彩色，两侧为白色", "C. 中央为白色明纹，两侧出现内紫外红的彩色条纹", "D. 无法发生干涉"],
+        ans: 2,
+        exp: "在屏幕中心 y=0 处，所有波长的光程差均为 0，都处于相长极大，叠加呈白色；远离中心后，紫光条纹间距最小先出现极大，红光最宽，形成彩色谱带。"
+      },
+      {
+        q: "5. 考虑单缝自身宽度 a 的有限衍射效应时，当 d/a = 3 时，双缝干涉的哪一级明纹会因为恰好落在单缝衍射暗纹处而“缺级”？",
+        opts: ["A. 第 1、2 级", "B. 第 3、6、9… 级", "C. 第 2、4、6… 级", "D. 不会发生缺级"],
+        ans: 1,
+        exp: "缺级条件满足干涉极大 d·sinθ = kλ 与衍射极小 a·sinθ = mλ 同时成立，即 k = (d/a)·m = 3m。故 k = ±3, ±6, ±9... 级明纹消失。"
+      },
+      {
+        q: "6. 在单光子双缝实验中，若在双缝处安装“路径探测器”以确定每个光子通过了哪一条缝，光屏最终会呈现：",
+        opts: ["A. 依然保持清晰的干涉明暗条纹", "B. 干涉条纹消失，变为两个单缝衍射强度的非相干叠加", "C. 光屏上完全没有光子到达", "D. 条纹间距变成原来的两倍"],
+        ans: 1,
+        exp: "根据量子力学的互补原理（Complementarity），获取“路径信息”会破坏两路径之间的相位相干性，干涉交叉项消失，总分布退化为经典概率和 P₁ + P₂。"
+      }
+    ];
+
+    // =========================================================================
+    // 2. Spectral Color & Optical Intensity Engine
+    // =========================================================================
+    function wavelengthToRGB(nm) {
+      let r = 0, g = 0, b = 0;
+      if (nm >= 380 && nm < 440) { r = -(nm - 440) / (440 - 380); g = 0; b = 1; }
+      else if (nm >= 440 && nm < 490) { r = 0; g = (nm - 440) / (490 - 440); b = 1; }
+      else if (nm >= 490 && nm < 510) { r = 0; g = 1; b = -(nm - 510) / (510 - 490); }
+      else if (nm >= 510 && nm < 580) { r = (nm - 510) / (580 - 510); g = 1; b = 0; }
+      else if (nm >= 580 && nm < 645) { r = 1; g = -(nm - 645) / (645 - 580); b = 0; }
+      else if (nm >= 645 && nm <= 780) { r = 1; g = 0; b = 0; }
+
+      let factor = 1.0;
+      if (nm >= 380 && nm < 420) factor = 0.35 + 0.65 * (nm - 380) / (420 - 380);
+      else if (nm >= 700 && nm <= 780) factor = 0.35 + 0.65 * (780 - nm) / (780 - 700);
+
+      const gamma = 0.8;
+      const toByte = c => c === 0 ? 0 : Math.round(255 * Math.pow(c * factor, gamma));
+      return [toByte(r), toByte(g), toByte(b)];
+    }
+
+    function getColorName(nm) {
+      if (state.whiteLight) return "复色白光 (400–700 nm)";
+      if (nm < 430) return "紫光";
+      if (nm < 480) return "蓝光";
+      if (nm < 505) return "青光";
+      if (nm < 565) return "绿光";
+      if (nm < 595) return "黄光";
+      if (nm < 625) return "橙光";
+      return "红光";
+    }
+
+    function computeIntensityAt(yMm, lambdaNm, coherent = true) {
+      const y = yMm * 1e-3;
+      const D = state.screenDist;
+      const d = state.slitD * 1e-3;
+      const a = state.slitWidthA * 1e-3;
+      const n = state.mediumN;
+      const lam = lambdaNm * 1e-9;
+      const sinTheta = y / Math.sqrt(y * y + D * D);
+
+      // Single slit diffraction envelope
+      let diff = 1.0;
+      if (state.useDiffraction) {
+        const beta = Math.PI * n * a * sinTheta / lam;
+        diff = Math.abs(beta) < 1e-6 ? 1.0 : Math.pow(Math.sin(beta) / beta, 2);
+      }
+
+      if (!coherent) {
+        // Incoherent sum of two slits (half max intensity relative to coherent peak 4I0 -> normalized to 0.5)
+        return 0.5 * diff;
+      }
+
+      const opdPlate = (state.plateN - n) * state.plateThickUm * 1e-6;
+      const opd = n * d * sinTheta - opdPlate;
+      const delta = (2 * Math.PI * opd) / lam;
+      return Math.pow(Math.cos(delta / 2), 2) * diff;
+    }
+
+    function computeRGBAndIntensity(yMm) {
+      const coherent = !(state.mode === 'quantum' && state.whichWay);
+      if (!state.whiteLight) {
+        const I = computeIntensityAt(yMm, state.lambdaNm, coherent);
+        const [r, g, b] = wavelengthToRGB(state.lambdaNm);
+        // Gamma-enhanced visual brightness for faint fringes
+        const vis = Math.pow(I, 0.72);
+        return {
+          I,
+          r: Math.round(r * vis),
+          g: Math.round(g * vis),
+          b: Math.round(b * vis)
+        };
+      }
+      let sr = 0, sg = 0, sb = 0, sI = 0, sw = 0;
+      for (const band of WHITE_SPECTRUM) {
+        const I = computeIntensityAt(yMm, band.nm, coherent);
+        const [r, g, b] = wavelengthToRGB(band.nm);
+        sr += r * I * band.w;
+        sg += g * I * band.w;
+        sb += b * I * band.w;
+        sI += I * band.w;
+        sw += band.w;
+      }
+      const norm = 1.25 / sw;
+      return {
+        I: sI / sw,
+        r: Math.min(255, Math.round(sr * norm)),
+        g: Math.min(255, Math.round(sg * norm)),
+        b: Math.min(255, Math.round(sb * norm))
+      };
+    }
+
+    function getTheoreticalDxMm() {
+      const lam = (state.whiteLight ? 550 : state.lambdaNm) * 1e-9;
+      const dx = (lam * state.screenDist) / (state.mediumN * state.slitD * 1e-3);
+      return dx * 1e3; // mm
+    }
+
+    function getZeroOrderShiftMm() {
+      const opdPlate = (state.plateN - state.mediumN) * state.plateThickUm * 1e-6;
+      const shiftM = (opdPlate * state.screenDist) / (state.mediumN * state.slitD * 1e-3);
+      return shiftM * 1e3;
+    }
+
+    // =========================================================================
+    // 3. Canvas Setup & Renderers
+    // =========================================================================
+    const benchCanvas = document.getElementById('benchCanvas');
+    const stripCanvas = document.getElementById('screenStripCanvas');
+    const graphCanvas = document.getElementById('graphCanvas');
+    const benchCtx = benchCanvas.getContext('2d');
+    const stripCtx = stripCanvas.getContext('2d');
+    const graphCtx = graphCanvas.getContext('2d');
+
+    // Offscreen wave-field buffer for smooth 60fps interference ripples
+    const fieldBuf = document.createElement('canvas');
+    fieldBuf.width = 180;
+    fieldBuf.height = 110;
+    const fieldCtx = fieldBuf.getContext('2d');
+    const fieldImg = fieldCtx.createImageData(fieldBuf.width, fieldBuf.height);
+
+    function resizeCanvases() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      [benchCanvas, stripCanvas, graphCanvas].forEach(c => {
+        const rect = c.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          c.width = Math.round(rect.width * dpr);
+          c.height = Math.round(rect.height * dpr);
+        }
+      });
+      drawScreenAndGraph();
+    }
+    window.addEventListener('resize', resizeCanvases);
+
+    function drawOpticalBench(t) {
+      const w = benchCanvas.width;
+      const h = benchCanvas.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const ctx = benchCtx;
+      ctx.clearRect(0, 0, w, h);
+
+      // Background medium tint
+      if (state.mediumN > 1.05) {
+        ctx.fillStyle = state.mediumN > 1.4 ? 'rgba(56, 189, 248, 0.09)' : 'rgba(14, 165, 233, 0.06)';
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      const [lr, lg, lb] = state.whiteLight ? [230, 240, 255] : wavelengthToRGB(state.lambdaNm);
+      const laserColor = `rgb(${lr},${lg},${lb})`;
+
+      const sourceX = w * 0.08;
+      const singleSlitX = w * 0.22;
+      const doubleSlitX = w * 0.38;
+      const screenX = w * 0.90;
+      const centerY = h * 0.5;
+
+      // Visual slit spacing scaled clearly
+      const slitSepPx = Math.max(18 * dpr, Math.min(h * 0.28, (state.slitD / 1.0) * h * 0.28));
+      const s1Y = centerY - slitSepPx / 2;
+      const s2Y = centerY + slitSepPx / 2;
+      const slitGapPx = state.useDiffraction ? Math.max(4 * dpr, state.slitWidthA * 38 * dpr) : 5 * dpr;
+
+      // 1. Draw incident parallel / cylindrical wave from source -> double slit
+      const waveLenPx = Math.max(10, 12 + (state.lambdaNm - 380) / 380 * 14);
+      const phaseSpeed = t * 4.5;
+
+      ctx.save();
+      // Beam glow before single slit
+      const beamGrad = ctx.createLinearGradient(sourceX, centerY, singleSlitX, centerY);
+      beamGrad.addColorStop(0, `rgba(${lr},${lg},${lb},0.85)`);
+      beamGrad.addColorStop(1, `rgba(${lr},${lg},${lb},0.35)`);
+      ctx.fillStyle = beamGrad;
+      ctx.fillRect(sourceX, centerY - 6 * dpr, singleSlitX - sourceX, 12 * dpr);
+
+      // Expanding wavefront arcs from single slit to double slit
+      ctx.beginPath();
+      ctx.rect(singleSlitX, 0, doubleSlitX - singleSlitX, h);
+      ctx.clip();
+      for (let r = (phaseSpeed * 12) % waveLenPx; r < (doubleSlitX - singleSlitX) * 1.4; r += waveLenPx) {
+        const alpha = Math.max(0.06, 0.48 - r / ((doubleSlitX - singleSlitX) * 1.8));
+        ctx.strokeStyle = `rgba(${lr},${lg},${lb},${alpha.toFixed(2)})`;
+        ctx.lineWidth = 1.6 * dpr;
+        ctx.beginPath();
+        ctx.arc(singleSlitX, centerY, r, -0.85, 0.85);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 2. Wave Interference Field (Double Slit -> Screen)
+      if (state.mode === 'wave') {
+        const fw = fieldBuf.width;
+        const fh = fieldBuf.height;
+        const data = fieldImg.data;
+        const s1Fy = (s1Y / h) * fh;
+        const s2Fy = (s2Y / h) * fh;
+        const regionW = screenX - doubleSlitX;
+        const kVisual = (2 * Math.PI) / (11.5 * (state.lambdaNm / 550) / state.mediumN);
+        const platePhase = ((state.plateN - state.mediumN) * state.plateThickUm / (state.lambdaNm * 0.001)) * 2 * Math.PI;
+        const sepRatio = state.slitD / 0.40;
+
+        for (let py = 0; py < fh; py++) {
+          const dy1 = (py - s1Fy) * sepRatio * 0.7;
+          const dy2 = (py - s2Fy) * sepRatio * 0.7;
+          for (let px = 0; px < fw; px++) {
+            const xNorm = px / fw;
+            const dx = xNorm * 140;
+            const r1 = Math.sqrt(dx * dx + dy1 * dy1) + 1;
+            const r2 = Math.sqrt(dx * dx + dy2 * dy2) + 1;
+            const amp = 0.5 * (
+              Math.sin(kVisual * r1 - phaseSpeed + platePhase) +
+              Math.sin(kVisual * r2 - phaseSpeed)
+            );
+            const idx = (py * fw + px) * 4;
+            const intensity = Math.max(0, amp); // positive crest glow
+            const envelope = 0.25 + 0.75 * Math.pow(intensity, 1.35);
+            const interferenceBrightness = Math.abs(amp);
+            const br = Math.min(1, interferenceBrightness * 0.95);
+            data[idx] = Math.round(lr * br * envelope);
+            data[idx + 1] = Math.round(lg * br * envelope);
+            data[idx + 2] = Math.round(lb * br * envelope);
+            data[idx + 3] = Math.round(235 * Math.min(1, br + 0.12));
+          }
+        }
+        fieldCtx.putImageData(fieldImg, 0, 0);
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(fieldBuf, doubleSlitX, 0, regionW, h);
+        ctx.restore();
+      } else {
+        // Quantum Mode: show subtle faint probability paths + flying photon particles
+        ctx.save();
+        ctx.strokeStyle = state.whichWay ? 'rgba(244, 114, 182, 0.28)' : 'rgba(192, 132, 252, 0.22)';
+        ctx.setLineDash([4 * dpr, 5 * dpr]);
+        ctx.lineWidth = 1.2 * dpr;
+        [s1Y, s2Y].forEach(sy => {
+          ctx.beginPath();
+          ctx.moveTo(doubleSlitX, sy);
+          ctx.lineTo(screenX, centerY - (sy - centerY) * 0.3);
+          ctx.moveTo(doubleSlitX, sy);
+          ctx.lineTo(screenX, centerY + (sy - centerY) * 1.4);
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      // 3. Hardware Elements: Laser Source
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.5 * dpr;
+      const boxW = 34 * dpr, boxH = 22 * dpr;
+      ctx.beginPath();
+      ctx.roundRect(sourceX - boxW, centerY - boxH / 2, boxW, boxH, 4 * dpr);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = laserColor;
+      ctx.beginPath();
+      ctx.arc(sourceX - 4 * dpr, centerY, 4 * dpr, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Single-slit collimator baffle
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(singleSlitX - 3 * dpr, 12 * dpr, 6 * dpr, centerY - 5 * dpr - 12 * dpr);
+      ctx.fillRect(singleSlitX - 3 * dpr, centerY + 5 * dpr, 6 * dpr, h - (centerY + 5 * dpr) - 12 * dpr);
+
+      // Double-slit baffle
+      ctx.fillStyle = '#475569';
+      const topGap = s1Y - slitGapPx / 2;
+      const midTop = s1Y + slitGapPx / 2;
+      const midBot = s2Y - slitGapPx / 2;
+      const botGap = s2Y + slitGapPx / 2;
+      ctx.fillRect(doubleSlitX - 4 * dpr, 10 * dpr, 8 * dpr, Math.max(0, topGap - 10 * dpr));
+      ctx.fillRect(doubleSlitX - 4 * dpr, midTop, 8 * dpr, Math.max(0, midBot - midTop));
+      ctx.fillRect(doubleSlitX - 4 * dpr, botGap, 8 * dpr, Math.max(0, h - botGap - 10 * dpr));
+
+      // Glass plate indicator on S1
+      if (state.plateThickUm > 0) {
+        const pw = Math.max(4 * dpr, state.plateThickUm * 1.4 * dpr);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.45)';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1 * dpr;
+        ctx.fillRect(doubleSlitX + 5 * dpr, s1Y - slitGapPx * 1.3, pw, slitGapPx * 2.6);
+        ctx.strokeRect(doubleSlitX + 5 * dpr, s1Y - slitGapPx * 1.3, pw, slitGapPx * 2.6);
+      }
+
+      // Which-Way Detector indicator in quantum mode
+      if (state.mode === 'quantum' && state.whichWay) {
+        ctx.fillStyle = '#ec4899';
+        ctx.beginPath();
+        ctx.arc(doubleSlitX + 10 * dpr, s1Y - slitGapPx - 5 * dpr, 4 * dpr, 0, Math.PI * 2);
+        ctx.arc(doubleSlitX + 10 * dpr, s2Y + slitGapPx + 5 * dpr, 4 * dpr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 4. Right Observation Screen cross-section preview
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(screenX, 10 * dpr, 14 * dpr, h - 20 * dpr);
+      const scrTop = 14 * dpr;
+      const scrH = h - 28 * dpr;
+      const slices = 70;
+      for (let i = 0; i < slices; i++) {
+        const frac = i / slices - 0.5; // -0.5 top to +0.5 bottom (yMm positive = up)
+        const yMm = -frac * 2 * state.screenRangeMm;
+        const { r, g, b } = computeRGBAndIntensity(yMm);
+        ctx.fillStyle = `rgb(${r},${g},${b})`;
+        ctx.fillRect(screenX + 2 * dpr, scrTop + i * (scrH / slices), 10 * dpr, scrH / slices + 1);
+      }
+      ctx.strokeStyle = '#64748b';
+      ctx.strokeRect(screenX, 10 * dpr, 14 * dpr, h - 20 * dpr);
+
+      // 5. Labels
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = `${10.5 * dpr}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText('激光光源', sourceX - 16 * dpr, centerY + 26 * dpr);
+      ctx.fillText('单缝 S₀', singleSlitX, h - 14 * dpr);
+      ctx.fillText('双缝 S₁/S₂', doubleSlitX, h - 14 * dpr);
+      ctx.fillText('观察屏', screenX + 7 * dpr, h - 14 * dpr);
+      ctx.fillText('S₁', doubleSlitX - 15 * dpr, s1Y + 3 * dpr);
+      ctx.fillText('S₂', doubleSlitX - 15 * dpr, s2Y + 3 * dpr);
+
+      // Medium label
+      if (state.mediumN > 1.05) {
+        ctx.fillStyle = '#38bdf8';
+        ctx.textAlign = 'left';
+        ctx.fillText(`介质环境 n = ${state.mediumN.toFixed(2)}`, doubleSlitX + 20 * dpr, 24 * dpr);
+      }
+    }
+
+    function drawScreenAndGraph() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const range = state.screenRangeMm;
+
+      // A. Horizontal Screen Strip
+      const sw = stripCanvas.width;
+      const sh = stripCanvas.height;
+      stripCtx.clearRect(0, 0, sw, sh);
+
+      if (state.mode === 'wave') {
+        const cols = Math.min(sw, 600);
+        const stepW = sw / cols;
+        for (let i = 0; i < cols; i++) {
+          const yMm = -range + (i / (cols - 1)) * 2 * range;
+          const { r, g, b } = computeRGBAndIntensity(yMm);
+          stripCtx.fillStyle = `rgb(${r},${g},${b})`;
+          stripCtx.fillRect(i * stepW, 0, stepW + 1, sh);
+        }
+      } else {
+        // Quantum detector plate with discrete photon hits
+        stripCtx.fillStyle = '#03060c';
+        stripCtx.fillRect(0, 0, sw, sh);
+        const [lr, lg, lb] = state.whiteLight ? [230, 240, 255] : wavelengthToRGB(state.lambdaNm);
+        stripCtx.fillStyle = `rgba(${lr},${lg},${lb},0.85)`;
+        for (const p of state.photons) {
+          const px = ((p.y + range) / (2 * range)) * sw;
+          const py = p.v * sh;
+          if (px >= 0 && px <= sw) {
+            stripCtx.fillRect(px, py, 2 * dpr, 2 * dpr);
+          }
+        }
+      }
+
+      // Draw cursor lines on strip too
+      const x1Px = ((state.cursor1Mm + range) / (2 * range)) * sw;
+      const x2Px = ((state.cursor2Mm + range) / (2 * range)) * sw;
+      [[x1Px, '#f43f5e'], [x2Px, '#38bdf8']].forEach(([cx, col]) => {
+        stripCtx.strokeStyle = col;
+        stripCtx.lineWidth = 1.5 * dpr;
+        stripCtx.setLineDash([4 * dpr, 3 * dpr]);
+        stripCtx.beginPath();
+        stripCtx.moveTo(cx, 0);
+        stripCtx.lineTo(cx, sh);
+        stripCtx.stroke();
+        stripCtx.setLineDash([]);
+      });
+
+      // B. Intensity Graph I(y)
+      const gw = graphCanvas.width;
+      const gh = graphCanvas.height;
+      graphCtx.clearRect(0, 0, gw, gh);
+
+      const padTop = 22 * dpr;
+      const padBot = 28 * dpr;
+      const plotH = gh - padTop - padBot;
+
+      // Grid lines
+      graphCtx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+      graphCtx.lineWidth = 1 * dpr;
+      [0, 0.25, 0.5, 0.75, 1.0].forEach(lvl => {
+        const gy = padTop + (1 - lvl) * plotH;
+        graphCtx.beginPath();
+        graphCtx.moveTo(0, gy);
+        graphCtx.lineTo(gw, gy);
+        graphCtx.stroke();
+      });
+
+      // Center y=0 axis
+      graphCtx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+      graphCtx.beginPath();
+      graphCtx.moveTo(gw / 2, padTop);
+      graphCtx.lineTo(gw / 2, padTop + plotH);
+      graphCtx.stroke();
+
+      // Theoretical / Quantum curve
+      const [lr, lg, lb] = state.whiteLight ? [226, 232, 240] : wavelengthToRGB(state.lambdaNm);
+      const samples = 480;
+      graphCtx.beginPath();
+      for (let i = 0; i <= samples; i++) {
+        const yMm = -range + (i / samples) * 2 * range;
+        const { I } = computeRGBAndIntensity(yMm);
+        const px = (i / samples) * gw;
+        const py = padTop + (1 - I) * plotH;
+        if (i === 0) graphCtx.moveTo(px, py);
+        else graphCtx.lineTo(px, py);
+      }
+      graphCtx.strokeStyle = `rgb(${lr},${lg},${lb})`;
+      graphCtx.lineWidth = 2.2 * dpr;
+      graphCtx.stroke();
+
+      // Fill under curve
+      graphCtx.lineTo(gw, padTop + plotH);
+      graphCtx.lineTo(0, padTop + plotH);
+      graphCtx.closePath();
+      graphCtx.fillStyle = `rgba(${lr},${lg},${lb},0.16)`;
+      graphCtx.fill();
+
+      // In quantum mode, overlay empirical photon histogram
+      if (state.mode === 'quantum' && state.photons.length > 0) {
+        const maxBin = Math.max(1, ...state.photonHist);
+        const binW = gw / state.photonHist.length;
+        graphCtx.fillStyle = 'rgba(192, 132, 252, 0.38)';
+        for (let i = 0; i < state.photonHist.length; i++) {
+          const hFrac = state.photonHist[i] / maxBin;
+          const bh = hFrac * plotH * 0.92;
+          graphCtx.fillRect(i * binW, padTop + plotH - bh, Math.max(1, binW - 1), bh);
+        }
+      }
+
+      // Axis ticks
+      graphCtx.fillStyle = '#94a3b8';
+      graphCtx.font = `${10 * dpr}px monospace`;
+      graphCtx.textAlign = 'center';
+      const tickStep = range <= 15 ? 3 : (range <= 25 ? 5 : 10);
+      for (let v = -Math.floor(range / tickStep) * tickStep; v <= range; v += tickStep) {
+        const tx = ((v + range) / (2 * range)) * gw;
+        graphCtx.fillText(`${v}`, tx, gh - 8 * dpr);
+        graphCtx.strokeStyle = 'rgba(148,163,184,0.22)';
+        graphCtx.beginPath();
+        graphCtx.moveTo(tx, padTop + plotH);
+        graphCtx.lineTo(tx, padTop + plotH + 4 * dpr);
+        graphCtx.stroke();
+      }
+      graphCtx.textAlign = 'right';
+      graphCtx.fillText('y (mm)', gw - 8 * dpr, gh - 8 * dpr);
+      graphCtx.textAlign = 'left';
+      graphCtx.fillText('I/I₀ = 1.0', 6 * dpr, padTop - 6 * dpr);
+
+      // Draggable measurement cursors
+      const c1x = ((state.cursor1Mm + range) / (2 * range)) * gw;
+      const c2x = ((state.cursor2Mm + range) / (2 * range)) * gw;
+      drawCursor(graphCtx, c1x, padTop, plotH, dpr, '#f43f5e', `X₁=${state.cursor1Mm.toFixed(2)}`);
+      drawCursor(graphCtx, c2x, padTop, plotH, dpr, '#38bdf8', `X₂=${state.cursor2Mm.toFixed(2)}`);
+    }
+
+    function drawCursor(ctx, x, top, plotH, dpr, color, label) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2 * dpr;
+      ctx.beginPath();
+      ctx.moveTo(x, top);
+      ctx.lineTo(x, top + plotH);
+      ctx.stroke();
+
+      // Handle triangle
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x, top + 6 * dpr);
+      ctx.lineTo(x - 6 * dpr, top - 6 * dpr);
+      ctx.lineTo(x + 6 * dpr, top - 6 * dpr);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.font = `bold ${10 * dpr}px monospace`;
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x, top - 10 * dpr);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 4. Cursor Drag Interaction
+    // =========================================================================
+    function getEventClientX(e) {
+      return e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+    }
+
+    function xToMm(clientX) {
+      const rect = graphCanvas.getBoundingClientRect();
+      const frac = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      return -state.screenRangeMm + frac * 2 * state.screenRangeMm;
+    }
+
+    function startCursorDrag(e) {
+      const mm = xToMm(getEventClientX(e));
+      const d1 = Math.abs(mm - state.cursor1Mm);
+      const d2 = Math.abs(mm - state.cursor2Mm);
+      state.draggingCursor = d1 <= d2 ? 1 : 2;
+      moveCursorDrag(e);
+    }
+
+    function moveCursorDrag(e) {
+      if (!state.draggingCursor) return;
+      if (e.cancelable) e.preventDefault();
+      const mm = xToMm(getEventClientX(e));
+      if (state.draggingCursor === 1) state.cursor1Mm = mm;
+      else state.cursor2Mm = mm;
+      updateTelemetry();
+      drawScreenAndGraph();
+    }
+
+    function endCursorDrag() {
+      state.draggingCursor = null;
+    }
+
+    graphCanvas.addEventListener('mousedown', startCursorDrag);
+    window.addEventListener('mousemove', moveCursorDrag);
+    window.addEventListener('mouseup', endCursorDrag);
+    graphCanvas.addEventListener('touchstart', startCursorDrag, { passive: false });
+    window.addEventListener('touchmove', moveCursorDrag, { passive: false });
+    window.addEventListener('touchend', endCursorDrag);
+
+    // =========================================================================
+    // 5. Quantum Photon Rejection Sampling
+    // =========================================================================
+    function samplePhotonY() {
+      const range = state.screenRangeMm;
+      const coherent = !state.whichWay;
+      for (let tries = 0; tries < 40; tries++) {
+        const y = -range + Math.random() * 2 * range;
+        const p = computeIntensityAt(y, state.whiteLight ? 550 : state.lambdaNm, coherent);
+        if (Math.random() <= p) return y;
+      }
+      return (-range + Math.random() * 2 * range);
+    }
+
+    function addPhotons(count) {
+      const range = state.screenRangeMm;
+      const bins = state.photonHist.length;
+      for (let i = 0; i < count; i++) {
+        const y = samplePhotonY();
+        state.photons.push({ y, v: 0.08 + Math.random() * 0.84 });
+        const bin = Math.min(bins - 1, Math.max(0, Math.floor(((y + range) / (2 * range)) * bins)));
+        state.photonHist[bin]++;
+      }
+      if (state.photons.length > 15000) {
+        state.photons.splice(0, state.photons.length - 15000);
+      }
+      document.getElementById('photonCounter').textContent = `N = ${state.photons.length}`;
+    }
+
+    function burstPhotons(n) {
+      addPhotons(n);
+      drawScreenAndGraph();
+    }
+
+    function clearPhotons() {
+      state.photons = [];
+      state.photonHist.fill(0);
+      document.getElementById('photonCounter').textContent = 'N = 0';
+      drawScreenAndGraph();
+    }
+
+    // =========================================================================
+    // 6. Controls & Telemetry Updates
+    // =========================================================================
+    function setSimMode(mode) {
+      state.mode = mode;
+      document.getElementById('btnWaveMode').classList.toggle('active', mode === 'wave');
+      document.getElementById('btnQuantumMode').classList.toggle('active', mode === 'quantum');
+      document.getElementById('quantumPanel').style.display = mode === 'quantum' ? 'flex' : 'none';
+      document.getElementById('benchModeBadge').textContent = mode === 'quantum'
+        ? (state.whichWay ? '单光子 + 路径探测 (无干涉)' : '单光子逐点相干积累')
+        : '连续相干波场';
+      document.getElementById('benchHintText').textContent = mode === 'quantum'
+        ? '量子模式：光以单个光子形式到达探测屏，大量光子的概率分布复现双缝干涉波强度；若探测光子路径，干涉条纹即刻消失。'
+        : '物理提示：子波源 S₁ 与 S₂ 发出的相干柱面波在空间叠加，亮区对应波峰与波峰相遇（光程差 Δ = kλ），暗区对应波峰与波谷相消。';
+      drawScreenAndGraph();
+    }
+
+    function toggleWhichWay(checked) {
+      state.whichWay = checked;
+      clearPhotons();
+      setSimMode('quantum');
+    }
+
+    function toggleWhiteLight(checked) {
+      state.whiteLight = checked;
+      document.getElementById('lambdaSliderRow').style.opacity = checked ? '0.45' : '1';
+      document.getElementById('rngLambda').disabled = checked;
+      onParamChange();
+    }
+
+    function setLambdaPreset(nm) {
+      document.getElementById('chkWhiteLight').checked = false;
+      state.whiteLight = false;
+      document.getElementById('lambdaSliderRow').style.opacity = '1';
+      document.getElementById('rngLambda').disabled = false;
+      document.getElementById('rngLambda').value = nm;
+      document.querySelectorAll('.preset-pills .pill').forEach(p => {
+        p.classList.toggle('active', p.textContent.includes(String(nm)));
+      });
+      onParamChange();
+    }
+
+    function updateScreenRange(val) {
+      state.screenRangeMm = Number(val);
+      state.cursor1Mm = Math.max(-state.screenRangeMm * 0.9, Math.min(state.screenRangeMm * 0.9, state.cursor1Mm));
+      state.cursor2Mm = Math.max(-state.screenRangeMm * 0.9, Math.min(state.screenRangeMm * 0.9, state.cursor2Mm));
+      if (state.mode === 'quantum') clearPhotons();
+      updateTelemetry();
+      drawScreenAndGraph();
+    }
+
+    function onParamChange() {
+      state.lambdaNm = parseFloat(document.getElementById('rngLambda').value);
+      state.slitD = parseFloat(document.getElementById('rngD').value);
+      state.screenDist = parseFloat(document.getElementById('rngDist').value);
+      state.useDiffraction = document.getElementById('chkDiffraction').checked;
+      state.slitWidthA = parseFloat(document.getElementById('rngA').value);
+      state.mediumN = parseFloat(document.getElementById('selMedium').value);
+      state.plateThickUm = parseFloat(document.getElementById('rngPlate').value);
+
+      // Keep a < d * 0.8 physical constraint
+      if (state.slitWidthA > state.slitD * 0.8) {
+        state.slitWidthA = Math.max(0.02, +(state.slitD * 0.8).toFixed(2));
+        document.getElementById('rngA').value = state.slitWidthA;
+      }
+
+      document.getElementById('slitWidthRow').style.display = state.useDiffraction ? 'flex' : 'none';
+      document.getElementById('valLambda').textContent = `${state.lambdaNm.toFixed(1)} nm`;
+      document.getElementById('valD').textContent = `${state.slitD.toFixed(2)} mm`;
+      document.getElementById('valDist').textContent = `${state.screenDist.toFixed(2)} m`;
+      document.getElementById('valA').textContent = `${state.slitWidthA.toFixed(2)} mm`;
+      document.getElementById('valPlate').textContent = `${state.plateThickUm.toFixed(1)} μm`;
+
+      // Update dynamic accent tint
+      const [r, g, b] = state.whiteLight ? [56, 189, 248] : wavelengthToRGB(state.lambdaNm);
+      document.documentElement.style.setProperty('--accent', `rgb(${r},${g},${b})`);
+      document.documentElement.style.setProperty('--accent-glow', `rgba(${r},${g},${b},0.32)`);
+
+      if (state.mode === 'quantum') clearPhotons();
+      updateTelemetry();
+      drawScreenAndGraph();
+    }
+
+    function updateTelemetry() {
+      const dx = getTheoreticalDxMm();
+      const shift = getZeroOrderShiftMm();
+      const span = Math.abs(state.cursor2Mm - state.cursor1Mm);
+
+      document.getElementById('mLambda').textContent = state.whiteLight ? '400–700 nm' : `${state.lambdaNm.toFixed(1)} nm`;
+      document.getElementById('mColorName').textContent = getColorName(state.lambdaNm);
+      document.getElementById('mGeom').textContent = `${state.slitD.toFixed(2)} mm / ${state.screenDist.toFixed(2)} m`;
+      document.getElementById('mMedium').textContent = `介质折射率 n = ${state.mediumN.toFixed(2)}`;
+      document.getElementById('mFringeDx').textContent = `${dx.toFixed(2)} mm`;
+      document.getElementById('mShift').textContent = `${shift >= 0 ? '+' : ''}${shift.toFixed(2)} mm`;
+      document.getElementById('mShiftSub').textContent = state.plateThickUm > 0
+        ? `云母片 t=${state.plateThickUm.toFixed(1)}μm (向上移)`
+        : '无附加光程差';
+
+      document.getElementById('mCursorSpan').textContent = `${span.toFixed(2)} mm`;
+      document.getElementById('mCursorPos').textContent = `X₁=${state.cursor1Mm.toFixed(2)} | X₂=${state.cursor2Mm.toFixed(2)}`;
+      document.getElementById('cursorReadout').textContent = `ΔX = ${span.toFixed(2)} mm`;
+      document.getElementById('assessSpanVal').textContent = span.toFixed(2);
+
+      const lamDisp = state.whiteLight ? 550 : state.lambdaNm;
+      document.getElementById('liveFormulaNote').textContent =
+        `当前理论计算：Δx = (${lamDisp.toFixed(1)}×10⁻⁹ × ${state.screenDist.toFixed(2)}) / (${state.mediumN.toFixed(2)} × ${state.slitD.toFixed(2)}×10⁻³) = ${dx.toFixed(3)} mm`;
+    }
+
+    function togglePlay() {
+      state.playing = !state.playing;
+      document.getElementById('btnPlayPause').textContent = state.playing ? '⏸ 暂停波场' : '▶ 继续波场';
+    }
+
+    function resetMeasurement() {
+      const dx = getTheoreticalDxMm();
+      state.cursor1Mm = -dx;
+      state.cursor2Mm = dx;
+      updateTelemetry();
+      drawScreenAndGraph();
+    }
+
+    function resetAll() {
+      document.getElementById('chkWhiteLight').checked = false;
+      state.whiteLight = false;
+      document.getElementById('lambdaSliderRow').style.opacity = '1';
+      document.getElementById('rngLambda').disabled = false;
+      document.getElementById('rngLambda').value = 632.8;
+      document.getElementById('rngD').value = 0.40;
+      document.getElementById('rngDist').value = 1.50;
+      document.getElementById('chkDiffraction').checked = false;
+      document.getElementById('rngA').value = 0.08;
+      document.getElementById('selMedium').value = '1.00';
+      document.getElementById('rngPlate').value = 0;
+      document.getElementById('screenRangeSelect').value = '25';
+      state.screenRangeMm = 25;
+      state.whichWay = false;
+      document.getElementById('chkWhichWay').checked = false;
+      setSimMode('wave');
+      onParamChange();
+      resetMeasurement();
+    }
+
+    function switchDockTab(tabId, btn) {
+      document.querySelectorAll('.dock-tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.dock-body').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+    }
+
+    // =========================================================================
+    // 7. AI Physics Tutor (Context-Aware Local Engine + Optional LLM API)
+    // =========================================================================
+    function buildSimContextSummary() {
+      const dx = getTheoreticalDxMm();
+      const shift = getZeroOrderShiftMm();
+      const span = Math.abs(state.cursor2Mm - state.cursor1Mm);
+      return `当前实验状态：模式=${state.mode === 'quantum' ? '单光子量子模式' : '波动光学模式'}，光源=${state.whiteLight ? '复色白光' : state.lambdaNm.toFixed(1) + 'nm'}，双缝间距 d=${state.slitD.toFixed(2)}mm，缝屏距 D=${state.screenDist.toFixed(2)}m，介质折射率 n=${state.mediumN.toFixed(2)}，上缝云母片厚度 t=${state.plateThickUm.toFixed(1)}μm，理论条纹间距 Δx=${dx.toFixed(3)}mm，零级明纹偏移=${shift.toFixed(2)}mm，游标跨度=${span.toFixed(2)}mm，路径探测器=${state.whichWay ? '开启' : '关闭'}。`;
+    }
+
+    function localPhysicsAnswer(q) {
+      const text = q.toLowerCase();
+      const dx = getTheoreticalDxMm();
+      const shift = getZeroOrderShiftMm();
+      const span = Math.abs(state.cursor2Mm - state.cursor1Mm);
+      const lam = state.whiteLight ? 550 : state.lambdaNm;
+
+      if (text.includes('多少') || text.includes('计算') || text.includes('当前') || text.includes('间距')) {
+        return `根据当前仿真参数计算：<br>
+        • 波长 <b>λ₀ = ${lam.toFixed(1)} nm</b>，双缝间距 <b>d = ${state.slitD.toFixed(2)} mm</b>，缝屏距 <b>D = ${state.screenDist.toFixed(2)} m</b>，介质折射率 <b>n = ${state.mediumN.toFixed(2)}</b>。<br>
+        • 代入公式 <code>Δx = λ₀·D / (n·d)</code>：<br>
+        <code>Δx = (${lam.toFixed(1)}×10⁻⁹ × ${state.screenDist.toFixed(2)}) / (${state.mediumN.toFixed(2)} × ${state.slitD.toFixed(2)}×10⁻³) = <b>${dx.toFixed(3)} mm</b></code>。<br>
+        • 你当前光强图上的游标跨度为 <b>${span.toFixed(2)} mm</b>，约相当于 <b>${(span / dx).toFixed(2)}</b> 个条纹间距。`;
+      }
+      if (text.includes('变密') || text.includes('变窄') || text.includes('d')) {
+        return `<b>为什么增大双缝间距 d，条纹反而变密？</b><br>
+        干涉亮纹条件为 <code>d·sinθ = kλ</code>。当双缝间距 <b>d</b> 增大时，要产生相同的光程差 λ（即相邻两级明纹之间），所需的偏转角 <code>θ ≈ λ/d</code> 会更小！因此在相同的缝屏距离 D 上，条纹在空间上被“压缩”得更紧密，间距 <code>Δx = λD/(nd)</code> 减小。<br>
+        你可以试着将右侧 <b>d</b> 从 ${state.slitD.toFixed(2)} mm 拉到 0.80 mm，观察条纹间距瞬间减半的效果。`;
+      }
+      if (text.includes('玻璃') || text.includes('云母') || text.includes('移动') || text.includes('偏移')) {
+        return `<b>上缝 S₁ 放置透明薄片后条纹为何向上移动？</b><br>
+        设薄片厚度 t = ${state.plateThickUm.toFixed(1)} μm、折射率 n_g = 1.50。光穿过薄片时的光程比同厚度空气/介质多出 <code>(n_g - n)·t</code>。<br>
+        中央零级明纹满足总光程差 Δ = 0，即 <code>n·d·(y₀/D) - (n_g - n)t = 0</code>，解得：<br>
+        <code>y₀ = (n_g - n)t·D / (n·d)</code>（当前理论偏移 <b>+${shift.toFixed(2)} mm</b>）。<br>
+        因为 S₁ 在上方且光程被拉长，光屏上必须向 S₁ 一侧（上方）寻找几何距离更短的点来补偿这段附加光程，故整个条纹体系<b>向上平移</b>，但条纹间距 Δx 保持不变！`;
+      }
+      if (text.includes('水') || text.includes('折射率') || text.includes('介质')) {
+        return `<b>将实验装置浸入水中会有什么变化？</b><br>
+        光进入折射率为 n = 1.33 的水中时，频率 ν 不变，但波速变为 c/n，因此波长缩短为 <code>λ' = λ₀/n</code>。<br>
+        这会导致条纹间距变为原来的 1/1.33：当前 <b>Δx = ${dx.toFixed(2)} mm</b>。你可以在右侧「介质折射率」下拉框切换「纯水 (n=1.33)」直接对比前后光强曲线的变化！`;
+      }
+      if (text.includes('单光子') || text.includes('量子') || text.includes('波粒') || text.includes('探测')) {
+        return `<b>单光子双缝干涉与波粒二象性：</b><br>
+        1. <b>粒子性</b>：在弱光下，每个光子在探测屏上只能激发一个局域亮点（不能被“劈成两半”）。<br>
+        2. <b>波动性</b>：单个光子的概率幅 ψ = ψ₁ + ψ₂ 同时穿过两条狭缝并发生相干叠加，决定其落点概率密度 <code>P(y) ∝ |ψ₁ + ψ₂|²</code>。当累积数百上千个光子后，亮区落点密集、暗区几乎无光子，统计出完整的干涉条纹！<br>
+        3. <b>互补原理</b>：一旦开启「路径探测器」，系统知道了光子经由哪条缝，相干交叉项消失，分布退化为非相干的 <code>|ψ₁|² + |ψ₂|²</code>，条纹消失。`;
+      }
+      if (text.includes('白光') || text.includes('彩色') || text.includes('复色')) {
+        return `<b>白光双缝干涉为什么中央是白色，两侧是彩色的？</b><br>
+        白光包含红、橙、黄、绿、蓝、紫等连续波长。在光屏中央 <code>y = 0</code> 处，所有色光的光程差都为 0，均满足相长干涉极大，等比例混合后仍呈<b>白色</b>。<br>
+        而在两侧 <code>y ≠ 0</code> 处，由于不同波长对应不同的条纹间距 <code>Δx ∝ λ</code>（紫光最密、红光最疏），各色光的明暗极大位置错开，从而形成“内紫外红”的彩色干涉条纹；更远处的不同级次还会互相重叠恢复为混合白光。`;
+      }
+      if (text.includes('误差') || text.includes('测量') || text.includes('技巧') || text.includes('k')) {
+        return `<b>如何提高虚拟测量（测算 λ）的精度？</b><br>
+        1. <b>累积法（测多条取平均）</b>：不要只测相邻两条纹（k=1），建议把红蓝游标分别对准相隔 <b>k = 4 ~ 8</b> 条以上的亮纹中心，读取总跨度 |X₂ - X₁| 后除以 k，可将游标对齐的偶然误差缩小为原来的 1/k！<br>
+        2. <b>对齐峰值</b>：放大观察上方光强曲线 I(y) 的尖峰顶点，游标竖线与峰顶重合时最准。<br>
+        3. <b>调节视野</b>：若条纹太密，可在光屏上方下拉框切换「±15 mm (高倍放大)」。`;
+      }
+      return `已分析你的问题与当前仿真环境（${state.whiteLight ? '白光' : state.lambdaNm.toFixed(1) + 'nm'}，d=${state.slitD.toFixed(2)}mm，D=${state.screenDist.toFixed(2)}m，Δx=${dx.toFixed(2)}mm）：<br>
+      双缝干涉的核心规律是光程差决定相位差：<code>Δ = n·d·sinθ - (n_g - n)t</code>。当 Δ 为波长的整数倍 kλ₀ 时呈现亮纹，半波长奇数倍 (k+1/2)λ₀ 时呈现暗纹。<br>
+      你可以点击上方快捷问题深入探究「条纹间距推导」、「玻璃片移位」、「单光子路径探测」或「如何减小测量误差」。`;
+    }
+
+    function appendMessage(role, html) {
+      const box = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      div.className = `msg ${role}`;
+      const meta = role === 'ai'
+        ? `<div class="msg-meta">🤖 AI 物理助教 · ${state.llm.apiKey ? state.llm.model : '本地物理知识引擎'}</div>`
+        : `<div class="msg-meta">🧑‍🎓 实验者</div>`;
+      div.innerHTML = meta + html;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function askPreset(text) {
+      document.getElementById('chatInput').value = text;
+      sendChat();
+    }
+
+    async function sendChat() {
+      const input = document.getElementById('chatInput');
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+      appendMessage('user', q.replace(/</g, '&lt;'));
+
+      if (state.llm.apiKey && state.llm.endpoint) {
+        try {
+          const resp = await fetch(state.llm.endpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${state.llm.apiKey}`
+            },
+            body: JSON.stringify({
+              model: state.llm.model || 'gpt-4o-mini',
+              messages: [
+                {
+                  role: 'system',
+                  content: `你是大学物理《波动光学-杨氏双缝干涉》虚拟仿真实验助教。请结合实验实时状态简洁、专业、启发式地回答学生问题。\n${buildSimContextSummary()}`
+                },
+                { role: 'user', content: q }
+              ],
+              temperature: 0.4
+            })
+          });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const data = await resp.json();
+          const reply = data.choices?.[0]?.message?.content;
+          if (reply) {
+            appendMessage('ai', reply.replace(/\n/g, '<br>'));
+            return;
+          }
+        } catch (err) {
+          appendMessage('ai', `<i>外部 API 调用失败 (${err.message})，已自动切换本地物理引擎回答：</i><br><br>` + localPhysicsAnswer(q));
+          return;
+        }
+      }
+      setTimeout(() => {
+        appendMessage('ai', localPhysicsAnswer(q));
+      }, 160);
+    }
+
+    function saveAIConfig() {
+      state.llm.endpoint = document.getElementById('apiEndpoint').value.trim();
+      state.llm.model = document.getElementById('apiModel').value.trim();
+      state.llm.apiKey = document.getElementById('apiKey').value.trim();
+      closeModal('aiModal');
+      appendMessage('ai', state.llm.apiKey
+        ? `✅ 已连接自定义大模型接口（${state.llm.model || '默认模型'}），后续对话将优先调用在线 AI 并自动附带仿真参数上下文。`
+        : 'ℹ️ 已切换回纯本地物理引擎。');
+    }
+
+    function clearAIConfig() {
+      state.llm = { endpoint: '', model: '', apiKey: '' };
+      document.getElementById('apiEndpoint').value = '';
+      document.getElementById('apiModel').value = '';
+      document.getElementById('apiKey').value = '';
+      closeModal('aiModal');
+    }
+
+    // =========================================================================
+    // 8. Assessment: Measurement Lab + Quiz + Report Export
+    // =========================================================================
+    function autoCalcMeasurement() {
+      if (state.whiteLight) {
+        alert('当前为复色白光模式，请先切换为单色光后再进行单色波长测定！');
+        return;
+      }
+      const k = Math.max(1, parseInt(document.getElementById('inpFringeK').value, 10) || 1);
+      const span = Math.abs(state.cursor2Mm - state.cursor1Mm);
+      const dxMeasuredMm = span / k;
+      const lamNmEst = (state.mediumN * state.slitD * 1e-3 * dxMeasuredMm * 1e-3) / state.screenDist * 1e9;
+      document.getElementById('inpLambdaEst').value = lamNmEst.toFixed(1);
+    }
+
+    function submitLabMeasurement() {
+      if (state.whiteLight) {
+        showLabFeedback('err', '当前处于白光干涉模式，没有单一确定波长。请在「实验调控」中任选一种单色光后再测！');
+        return;
+      }
+      const k = parseInt(document.getElementById('inpFringeK').value, 10);
+      const est = parseFloat(document.getElementById('inpLambdaEst').value);
+      if (!k || k < 1 || isNaN(est) || est <= 0) {
+        showLabFeedback('warn', '请输入有效的跨越条纹数 k（≥1）以及测得的波长值 λ_测（可点击「按当前游标填入 λ_测」辅助计算）。');
+        return;
+      }
+
+      const span = Math.abs(state.cursor2Mm - state.cursor1Mm);
+      const trueLam = state.lambdaNm;
+      const relErr = Math.abs(est - trueLam) / trueLam * 100;
+
+      // Score out of 40 (bonus/full for multi-fringe k >= 2 and small error)
+      let score = 0;
+      if (relErr <= 1.5) score = 40;
+      else if (relErr <= 3.0) score = 36;
+      else if (relErr <= 6.0) score = 30;
+      else if (relErr <= 12.0) score = 22;
+      else score = 12;
+
+      if (k === 1 && score > 35) {
+        score -= 3; // encourage cumulative fringe measurement
+      }
+
+      state.bestLabScore = Math.max(state.bestLabScore, score);
+      document.getElementById('scoreLab').textContent = `${state.bestLabScore} / 40`;
+      document.getElementById('labStatusBadge').textContent = `最佳 ${state.bestLabScore} 分`;
+
+      state.trials.push({
+        idx: state.trials.length + 1,
+        k,
+        span: span.toFixed(2),
+        est: est.toFixed(1),
+        trueLam: trueLam.toFixed(1),
+        err: relErr.toFixed(2),
+        score
+      });
+      renderTrialsTable();
+
+      if (relErr <= 3.0) {
+        showLabFeedback('ok', `✅ 测量精准！真值 λ₀ = ${trueLam.toFixed(1)} nm，你的测量值 = ${est.toFixed(1)} nm，相对误差仅 ${relErr.toFixed(2)}%，本次实操得分 ${score}/40。${k === 1 ? '（提示：建议尝试 k≥3 的累积测量法以进一步减少偶然误差）' : ''}`);
+      } else if (relErr <= 10.0) {
+        showLabFeedback('warn', `⚠️ 误差偏大（${relErr.toFixed(2)}%）。真值 ${trueLam.toFixed(1)} nm，你的测量值 ${est.toFixed(1)} nm，得分 ${score}/40。请检查游标是否精确对准明纹中心，且 k 值与游标跨度内的间隔数一致。`);
+      } else {
+        showLabFeedback('err', `❌ 测量误差较大（${relErr.toFixed(2)}%），得分 ${score}/40。请核对游标跨度内的实际条纹间隔数 k，或重新拖放红蓝游标至峰顶。`);
+      }
+    }
+
+    function showLabFeedback(type, msg) {
+      const el = document.getElementById('labFeedback');
+      el.className = `feedback-box show ${type}`;
+      el.textContent = msg;
+    }
+
+    function renderTrialsTable() {
+      document.getElementById('trialTableWrap').style.display = state.trials.length ? 'block' : 'none';
+      const tbody = document.getElementById('trialTableBody');
+      tbody.innerHTML = state.trials.map(t => `
+        <tr>
+          <td>${t.idx}</td>
+          <td>${t.k}</td>
+          <td>${t.span}mm</td>
+          <td>${t.est}</td>
+          <td>${t.err}%</td>
+          <td style="color:var(--accent)">${t.score}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById('quizList');
+      container.innerHTML = QUIZ_DATA.map((item, qi) => {
+        const chosen = state.quizAnswers[qi];
+        const answered = chosen !== undefined;
+        return `
+          <div class="quiz-card">
+            <div class="quiz-q">${item.q}</div>
+            <div class="quiz-opts">
+              ${item.opts.map((opt, oi) => {
+                let cls = 'quiz-opt';
+                if (answered) {
+                  if (oi === item.ans) cls += ' correct';
+                  else if (oi === chosen) cls += ' wrong';
+                }
+                return `<button class="${cls}" ${answered ? 'disabled' : ''} onclick="answerQuiz(${qi}, ${oi})">${opt}</button>`;
+              }).join('')}
+            </div>
+            <div class="quiz-explain ${answered ? 'show' : ''}">
+              <strong>解析：</strong>${item.exp}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function answerQuiz(qi, oi) {
+      if (state.quizAnswers[qi] !== undefined) return;
+      state.quizAnswers[qi] = oi;
+      let score = 0;
+      QUIZ_DATA.forEach((q, idx) => {
+        if (state.quizAnswers[idx] === q.ans) score += 10;
+      });
+      state.quizScore = score;
+      document.getElementById('scoreQuiz').textContent = `${score} / 60`;
+      renderQuiz();
+    }
+
+    function resetQuiz() {
+      state.quizAnswers = {};
+      state.quizScore = 0;
+      document.getElementById('scoreQuiz').textContent = '0 / 60';
+      renderQuiz();
+    }
+
+    // =========================================================================
+    // 9. Modals & Report Export
+    // =========================================================================
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function openReportModal() {
+      refreshReportText();
+      openModal('reportModal');
+    }
+
+    function buildReportMarkdown() {
+      const cls = document.getElementById('stuClass').value.trim() || '（未填写班级）';
+      const name = document.getElementById('stuName').value.trim() || '（未填写姓名）';
+      const sid = document.getElementById('stuId').value.trim() || '（未填写学号）';
+      const total = state.bestLabScore + state.quizScore;
+      const dx = getTheoreticalDxMm();
+      const trialLines = state.trials.length
+        ? state.trials.map(t => `| ${t.idx} | ${t.k} | ${t.span} mm | ${t.est} nm | ${t.trueLam} nm | ${t.err}% | ${t.score}/40 |`).join('\n')
+        : '| 暂无测量记录 | - | - | - | - | - | - |';
+
+      const quizDone = Object.keys(state.quizAnswers).length;
+      return `# 杨氏双缝干涉虚拟仿真实验评估报告
+
+- **班级**：${cls}    **姓名**：${name}    **学号**：${sid}
+- **生成时间**：${new Date().toLocaleString()}
+- **综合得分**：**${total} / 100**（实操测量 ${state.bestLabScore}/40 + 原理测评 ${state.quizScore}/60）
+
+## 一、当前仿真实验平台参数快照
+- 光源模式：${state.whiteLight ? '复色白光 (400–700 nm)' : `单色光 λ₀ = ${state.lambdaNm.toFixed(1)} nm`}
+- 双缝间距 d = ${state.slitD.toFixed(2)} mm，缝屏距 D = ${state.screenDist.toFixed(2)} m
+- 环境介质折射率 n = ${state.mediumN.toFixed(2)}，上缝薄片厚度 t = ${state.plateThickUm.toFixed(1)} μm
+- 理论条纹间距 Δx = ${dx.toFixed(3)} mm
+
+## 二、游标测微法测定光波波长实验数据记录
+| 次数 | 跨越条纹数 k | 游标跨度 | 测得波长 λ_测 | 理论真值 λ₀ | 相对误差 | 单次得分 |
+| --- | --- | --- | --- | --- | --- | --- |
+${trialLines}
+
+## 三、物理原理随堂测评完成情况
+- 已完成题目：${quizDone} / ${QUIZ_DATA.length} 题
+- 理论测评总分：${state.quizScore} / 60 分
+
+## 四、实验总结与AI交互收获
+通过调节双缝间距 d、缝屏距离 D、环境折射率 n 及云母片厚度 t，直观验证了条纹间距公式 Δx = λ₀D/(nd) 及附加光程差导致的条纹平移规律；并在单光子量子模式下观察了波粒二象性与路径探测导致的退相干现象。
+`;
+    }
+
+    function refreshReportText() {
+      document.getElementById('reportContent').textContent = buildReportMarkdown();
+    }
+
+    function copyReport() {
+      navigator.clipboard?.writeText(buildReportMarkdown()).then(() => {
+        alert('实验报告已复制到剪贴板！');
+      }).catch(() => {
+        alert('请手动全选文本框内容复制。');
+      });
+    }
+
+    function downloadReport() {
+      const content = buildReportMarkdown();
+      const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '杨氏双缝干涉实验评估报告.md';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // 10. Animation Loop
+    // =========================================================================
+    let lastTs = performance.now();
+    let frameCounter = 0;
+    let fpsTimer = 0;
+
+    function tick(ts) {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (state.playing) {
+        state.time += dt;
+        if (state.mode === 'quantum') {
+          const rate = parseFloat(document.getElementById('rngPhotonRate').value) || 60;
+          state.photonAccum += rate * dt;
+          if (state.photonAccum >= 1) {
+            const n = Math.floor(state.photonAccum);
+            state.photonAccum -= n;
+            addPhotons(n);
+            drawScreenAndGraph();
+          }
+        }
+      }
+
+      drawOpticalBench(state.time);
+
+      frameCounter++;
+      fpsTimer += dt;
+      if (fpsTimer >= 0.5) {
+        const fps = Math.round(frameCounter / fpsTimer);
+        document.getElementById('fpsReadout').textContent = `${fps} FPS`;
+        frameCounter = 0;
+        fpsTimer = 0;
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    // Initialize
+    renderQuiz();
+    resizeCanvases();
+    onParamChange();
+    resetMeasurement();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
